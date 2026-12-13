@@ -270,7 +270,7 @@ export default function App() {
     <div id="top">
       <div id="bg" style={{ backgroundImage: `url(${asset('images/bg.jpg')})` }} />
       <Particles />
-      <TopBar visible={pastHero} active={active} />
+      {/* <TopBar visible={pastHero} active={active} /> */}
       <Hero />
 
       <main id="main">
