@@ -229,12 +229,17 @@ nav a.active {
   background: var(--border-bg);
 }
 
-.scroll-cue {
-  position: absolute;
-  bottom: 2rem;
-  border: 0;
-  opacity: 0.6;
-  animation: bob 2s ease-in-out infinite;
+#header {
+  transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+}
+
+/* When a section is open, the name and buttons fade back behind it. */
+#header.hidden {
+  animation: none;
+  opacity: 0;
+  transform: scale(0.95);
+  filter: blur(2px);
+  pointer-events: none;
 }
 
 /* ---------- Sticky top bar ----------
@@ -291,19 +296,57 @@ nav a.active {
 
 /* ---------- Panels ---------- */
 
-#main {
-  max-width: 50rem;
-  margin: 0 auto;
-  padding: 0 1.25rem;
+/* The open section sits on top of the page; click outside it, press Esc or
+   use the X to go back. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
   display: flex;
-  flex-direction: column;
-  gap: 6rem;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 4rem 1.25rem;
+  animation: fade-in 0.35s ease-out both;
+}
+
+body.section-open {
+  overflow: hidden;
 }
 
 .panel {
+  position: relative;
+  width: 100%;
+  max-width: 50rem;
+  margin: auto 0;
   background: transparent;
   border-radius: var(--radius);
   padding: 3.5rem 2.75rem 2.25rem;
+  animation: panel-in 0.35s ease-out both;
+}
+
+.panel-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  font-size: 1.25rem;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s, background-color 0.2s;
+  border-radius: 100%;
+}
+
+.panel-close:hover {
+  opacity: 1;
+  background: var(--border-bg);
 }
 
 /* About */
@@ -681,8 +724,11 @@ nav a.active {
 /* Footer */
 
 #footer {
+  position: absolute;
+  bottom: 2rem;
+  left: 0;
+  right: 0;
   text-align: center;
-  padding: 3rem 1rem 2.5rem;
 }
 
 #footer p {
@@ -712,6 +758,17 @@ button:focus-visible {
   }
 }
 
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes bob {
   0%,
   100% {
@@ -724,19 +781,15 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   #header,
-  .scroll-cue,
+  .overlay,
+  .panel,
   .lightbox {
     animation: none;
+    transition: none;
   }
 }
 
 /* ---------- Small screens ---------- */
-
-@media (max-width: 860px) {
-  .topbar nav {
-    display: none;
-  }
-}
 
 @media (max-width: 736px) {
   #header h1 {
@@ -748,8 +801,17 @@ button:focus-visible {
     padding: 2.5rem 1rem;
   }
 
+  .overlay {
+    padding: 2rem 0.75rem;
+  }
+
   .panel {
     padding: 2.75rem 1.5rem 1.5rem;
+  }
+
+  .panel-close {
+    top: 0.5rem;
+    right: 0.5rem;
   }
 
   h2 {

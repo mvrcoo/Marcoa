@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import Particles from './Particles';
 import { profile, links, experience, education, projects, galleries } from './data';
@@ -13,12 +13,12 @@ const NAV = [
 
 const asset = (path) => `${process.env.PUBLIC_URL}/${path}`;
 
-function NavLinks({ active }) {
+function NavLinks() {
   return (
     <ul>
       {NAV.map((item) => (
         <li key={item.id}>
-          <a href={`#${item.id}`} className={active === item.id ? 'active' : undefined}>
+          <a href={`#${item.id}`}>
             {item.label}
           </a>
         </li>
@@ -27,31 +27,34 @@ function NavLinks({ active }) {
   );
 }
 
-function useActiveSection() {
-  const [active, setActive] = useState(null);
-  const [pastHero, setPastHero] = useState(false);
+const NAV_IDS = NAV.map((n) => n.id);
+const sectionFromHash = () => {
+  const id = window.location.hash.slice(1);
+  return NAV_IDS.includes(id) ? id : null;
+};
+
+// Which section is open, kept in the URL hash (#about, #projects, ...) so the
+// browser's Back button closes it and a link to a section opens straight to it.
+function useOpenSection() {
+  const [open, setOpen] = useState(sectionFromHash);
 
   useEffect(() => {
-    const onScroll = () => {
-      setPastHero(window.scrollY > window.innerHeight * 0.75);
-      let current = null;
-      for (const { id } of NAV) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.35) current = id;
-      }
-      setActive(current);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const onHash = () => setOpen(sectionFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  return { active, pastHero };
+  const close = useCallback(() => {
+    window.history.pushState(null, '', window.location.pathname + window.location.search);
+    setOpen(null);
+  }, []);
+
+  return [open, close];
 }
 
-function Hero() {
+function Hero({ hidden }) {
   return (
-    <header id="header">
+    <header id="header" className={hidden ? 'hidden' : undefined} aria-hidden={hidden}>
       <div className="logo">
         <span className="fas fa-chart-bar" aria-hidden="true"></span>
       </div>
@@ -68,32 +71,50 @@ function Hero() {
       <nav aria-label="Sections">
         <NavLinks />
       </nav>
-      <a href="#about" className="scroll-cue" aria-label="Scroll to About">
-        <span className="fas fa-chevron-down" aria-hidden="true"></span>
-      </a>
+      <footer id="footer">
+        <p>&copy; {new Date().getFullYear()} {profile.name}</p>
+      </footer>
     </header>
   );
 }
 
-function TopBar({ visible, active }) {
-  return (
-    <div className={`topbar${visible ? ' visible' : ''}`} aria-hidden={!visible}>
-      <a href="#top" className="topbar-name" tabIndex={visible ? 0 : -1}>
-        <span className="fas fa-chart-bar" aria-hidden="true"></span> {profile.name}
-      </a>
-      <nav aria-label="Sections">
-        <NavLinks active={active} />
-      </nav>
-    </div>
-  );
-}
+function Section({ id, title, onClose, paused, children }) {
+  const closeRef = useRef(null);
 
-function Section({ id, title, children }) {
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    document.body.classList.add('section-open');
+    return () => document.body.classList.remove('section-open');
+  }, []);
+
+  useEffect(() => {
+    if (paused) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [paused, onClose]);
+
   return (
-    <section id={id} className="panel">
-      <h2 className="major">{title}</h2>
-      {children}
-    </section>
+    <div className="overlay" onClick={onClose}>
+      <section
+        id={id}
+        className="panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-title`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button ref={closeRef} type="button" className="panel-close" aria-label="Close" onClick={onClose}>
+          <span className="fas fa-times" aria-hidden="true"></span>
+        </button>
+        <h2 id={`${id}-title`} className="major">
+          {title}
+        </h2>
+        {children}
+      </section>
+    </div>
   );
 }
 
@@ -257,72 +278,83 @@ function Projects() {
   );
 }
 
+function Contact() {
+  return (
+    <>
+      <p>Want to talk finance, projects or opportunities? Reach out on any of these.</p>
+      <ul className="icons">
+        <li>
+          <a href={`mailto:${links.email}`} aria-label="Email">
+            <span className="fas fa-envelope" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <span className="fab fa-linkedin-in" aria-hidden="true"></span>
+          </a>
+        </li>
+        <li>
+          <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <span className="fab fa-github" aria-hidden="true"></span>
+          </a>
+        </li>
+      </ul>
+    </>
+  );
+}
+
+function About() {
+  return (
+    <div className="about">
+      <img className="about-photo" src={asset(profile.photo)} alt={`${profile.name} working on a float build`} />
+      <div>
+        <p className="lead">{profile.summary}</p>
+        {profile.about.map((para) => (
+          <p key={para}>{para}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const { active, pastHero } = useActiveSection();
+  const [open, closeSection] = useOpenSection();
   const [lightbox, setLightbox] = useState(null);
 
   const openLightbox = (images, index) => setLightbox({ images, index });
-  const closeLightbox = () => setLightbox(null);
-  const stepLightbox = (dir) =>
-    setLightbox((s) => s && { ...s, index: (s.index + dir + s.images.length) % s.images.length });
+  const closeLightbox = useCallback(() => setLightbox(null), []);
+  const stepLightbox = useCallback(
+    (dir) => setLightbox((s) => s && { ...s, index: (s.index + dir + s.images.length) % s.images.length }),
+    []
+  );
+
+  const content = {
+    about: <About />,
+    experience: <Experience onOpen={openLightbox} />,
+    education: <Education />,
+    projects: <Projects />,
+    contact: <Contact />,
+  };
+  const title = { about: 'About Me' };
+  const current = NAV.find((n) => n.id === open);
 
   return (
     <div id="top">
       <div id="bg" style={{ backgroundImage: `url(${asset('images/bg.jpg')})` }} />
       <Particles />
-      {/* <TopBar visible={pastHero} active={active} /> */}
-      <Hero />
+      <Hero hidden={Boolean(current)} />
 
-      <main id="main">
-        <Section id="about" title="About Me">
-          <div className="about">
-            <img className="about-photo" src={asset(profile.photo)} alt={`${profile.name} working on a float build`} />
-            <div>
-              <p className="lead">{profile.summary}</p>
-              {profile.about.map((para) => (
-                <p key={para}>{para}</p>
-              ))}
-            </div>
-          </div>
+      {current && (
+        <Section
+          key={current.id}
+          id={current.id}
+          title={title[current.id] || current.label}
+          onClose={closeSection}
+          paused={Boolean(lightbox)}
+        >
+          {content[current.id]}
         </Section>
-
-        <Section id="experience" title="Experience">
-          <Experience onOpen={openLightbox} />
-        </Section>
-
-        <Section id="education" title="Education">
-          <Education />
-        </Section>
-
-        <Section id="projects" title="Projects">
-          <Projects />
-        </Section>
-
-        <Section id="contact" title="Contact">
-          <p>Want to talk finance, projects or opportunities? Reach out on any of these.</p>
-          <ul className="icons">
-            <li>
-              <a href={`mailto:${links.email}`} aria-label="Email">
-                <span className="fas fa-envelope" aria-hidden="true"></span>
-              </a>
-            </li>
-            <li>
-              <a href={links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                <span className="fab fa-linkedin-in" aria-hidden="true"></span>
-              </a>
-            </li>
-            <li>
-              <a href={links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                <span className="fab fa-github" aria-hidden="true"></span>
-              </a>
-            </li>
-          </ul>
-        </Section>
-      </main>
-
-      <footer id="footer">
-        <p>&copy; {new Date().getFullYear()} {profile.name}</p>
-      </footer>
+      )}
 
       <Lightbox state={lightbox} onClose={closeLightbox} onStep={stepLightbox} />
     </div>
