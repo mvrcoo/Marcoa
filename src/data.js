@@ -7,7 +7,7 @@ export const profile = {
   summary:
     'Finance, Real Estate & Law graduate from Cal Poly Pomona. Working in finance transistioning to a different career.',
   about: [
-    'Hi! My name is Marco, I hold a B.S. in Finance, Real Estate, & Law. I also hold an A.S. in Business Administration from Mt. San Antonio College.',
+    'Hi! My name is Marco, I hold a B.S. in Finance, Real Estate, & Law from Cal Poly Pomona. I also hold an A.S. in Business Administration from Mt. San Antonio College.',
     'Some of my hobbies include playing guitar, solving 3D puzzles, collecting Lego Technic sets, reading about how F1 cars work, and playing chess.',
   ],
   photo: 'images/about.jpg',
