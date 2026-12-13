@@ -139,8 +139,8 @@ ul {
 }
 
 /* #header .logo {
-  width: 5.5rem;
-  height: 5.5rem;
+  width: 4rem;
+  height: auto;
   border: solid 1px var(--border);
   border-radius: 100%;
   display: flex;
@@ -739,6 +739,10 @@ body.section-open {
   opacity: 0.75;
 }
 
+#footer .credit {
+  font-size: 0.45rem;
+  margin-top: 0.35rem;
+}
 /* Focus */
 
 a:focus-visible,

@@ -56,7 +56,8 @@ function Hero({ hidden }) {
   return (
     <header id="header" className={hidden ? 'hidden' : undefined} aria-hidden={hidden}>
       <div className="logo">
-        <span className="fas fa-chart-bar" aria-hidden="true"></span>
+        <img src={asset('images/electricalgear.png')} alt="" className="logo-img" />
+        {/* <span className="fas fa-chart-bar" aria-hidden="true"></span> */}
       </div>
       <div className="content">
         <div className="inner">
@@ -73,6 +74,12 @@ function Hero({ hidden }) {
       </nav>
       <footer id="footer">
         <p>&copy; {new Date().getFullYear()} {profile.name}</p>
+        <p className='credit'>
+          Icon by{' '}
+          <a href="https://www.flaticon.com/free-icons/electrical" target="_blank" rel="noopener noreferrer">
+            gravisio - Flaticon
+          </a>
+        </p>
       </footer>
     </header>
   );
