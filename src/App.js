@@ -225,7 +225,7 @@ function Projects({ onOpen }) {
 function Contact() {
   return (
     <>
-      <p>Reach out!</p>
+      <p>You can contact me by email, LinkedIn, or Github.</p>
       <ul className="icons">
         <li>
           <a href={`mailto:${links.email}`} aria-label="Email">
