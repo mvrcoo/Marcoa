@@ -225,7 +225,7 @@ function Projects({ onOpen }) {
 function Contact() {
   return (
     <>
-      <p>Want to talk finance, projects or opportunities? Reach out on any of these.</p>
+      <p>Reach out!</p>
       <ul className="icons">
         <li>
           <a href={`mailto:${links.email}`} aria-label="Email">
