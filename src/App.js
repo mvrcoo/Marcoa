@@ -56,7 +56,7 @@ function Hero({ hidden }) {
   return (
     <header id="header" className={hidden ? 'hidden' : undefined} aria-hidden={hidden}>
       <div className="logo">
-        <img src={asset('images/electricalgear.png')} alt="" className="logo-img" />
+        <img src={asset('images/elecgear.svg')} alt="Electrical icon by gravisio" className="logo-img" />
         {/* <span className="fas fa-chart-bar" aria-hidden="true"></span> */}
       </div>
       <div className="content">
