@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import Particles from './Particles';
-import { profile, links, experience, education, projects, galleries } from './data';
+import { profile, links, education, projects, galleries } from './data';
 
 const NAV = [
   { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' },
   { id: 'projects', label: 'Projects' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -125,18 +123,6 @@ function Section({ id, title, onClose, paused, children }) {
   );
 }
 
-function Gallery({ images, onOpen }) {
-  return (
-    <div className="gallery">
-      {images.map((src, i) => (
-        <button key={src} type="button" className="thumb" onClick={() => onOpen(images, i)}>
-          <img src={asset(src)} alt="" loading="lazy" />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Lightbox({ state, onClose, onStep }) {
   useEffect(() => {
     if (!state) return undefined;
@@ -174,64 +160,8 @@ function Lightbox({ state, onClose, onStep }) {
   );
 }
 
-function Experience({ onOpen }) {
-  return (
-    <ol className="timeline">
-      {experience.map((job) => {
-        const gallery = job.gallery && galleries[job.gallery];
-        return (
-          <li key={job.role + job.org}>
-            <div className="timeline-head">
-              <h3>{job.role}</h3>
-              {job.dates && <span className="meta">{job.dates}</span>}
-            </div>
-            <p className="org">
-              {job.org}
-              {job.location && <span className="meta"> · {job.location}</span>}
-            </p>
-            {job.bullets && (
-              <ul>
-                {job.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            )}
-            {job.link && (
-              <a className="text-link" href={job.link.href} target="_blank" rel="noopener noreferrer">
-                {job.link.label} <span className="fas fa-arrow-right" aria-hidden="true"></span>
-              </a>
-            )}
-            {gallery && <Gallery images={gallery.images} onOpen={onOpen} />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-function Education() {
-  return (
-    <div className="schools">
-      {education.map((e) => (
-        <article key={e.school} className="school">
-          <div className="badge">{e.badge}</div>
-          <h3>{e.school}</h3>
-          <p className="degree">{e.degree}</p>
-          {e.years && <p className="meta">{e.years}</p>}
-          {e.highlights.length > 0 && (
-            <ul>
-              {e.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          )}
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function Project({ p }) {
+function Project({ p, onOpen }) {
+  const gallery = p.gallery && galleries[p.gallery];
   const [showChart, setShowChart] = useState(false);
   return (
     <article className={`project${showChart ? ' wide' : ''}`}>
@@ -262,6 +192,13 @@ function Project({ p }) {
               </button>
             </li>
           )}
+          {gallery && (
+            <li>
+              <button type="button" className="button small primary" onClick={() => onOpen(gallery.images, 0)}>
+                <span className="fas fa-images" aria-hidden="true"></span> Photos ({gallery.images.length})
+              </button>
+            </li>
+          )}
           {p.links.map((l) => (
             <li key={l.href}>
               <a className="button small" href={l.href} target="_blank" rel="noopener noreferrer">
@@ -275,11 +212,11 @@ function Project({ p }) {
   );
 }
 
-function Projects() {
+function Projects({ onOpen }) {
   return (
     <div className="projects">
       {projects.map((p) => (
-        <Project key={p.title} p={p} />
+        <Project key={p.title} p={p} onOpen={onOpen} />
       ))}
     </div>
   );
@@ -337,9 +274,7 @@ export default function App() {
 
   const content = {
     about: <About />,
-    experience: <Experience onOpen={openLightbox} />,
-    education: <Education />,
-    projects: <Projects />,
+    projects: <Projects onOpen={openLightbox} />,
     contact: <Contact />,
   };
   const title = { about: 'About Me' };

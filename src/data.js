@@ -19,34 +19,7 @@ export const links = {
   github: 'https://github.com/mvrcoo/Portfolio',
 };
 
-// Newest first. To add a job or internship, copy one entry and edit it.
-// `dates`, `location`, `bullets` and `link` are optional.
-export const experience = [
-  {
-    role: 'Merchandise Coordinator',
-    org: 'Cal Poly Rose Float',
-    dates: '135th Rose Parade · 2024',
-    location: 'Pomona, CA',
-    bullets: [
-      'Designed the merchandise line for the 75th Cal Poly Rose Float entry, “Shock N’ Roll”, in the 135th Tournament of Roses Parade.',
-      'Collaborated with Angie Hormaza on a second collection of designs.',
-    ],
-    link: { label: 'About the entry', href: 'https://www.rosefloat.org/shock-n-roll' },
-    gallery: 'rose-float',
-  },
-  {
-    role: 'Design Participant',
-    org: 'Cal Poly Rose Float',
-    dates: '“Road to Reclamation”',
-    location: 'Pomona, CA',
-    bullets: [
-      'Hands-on build and design work on the “Road to Reclamation” float, from welding the frame to finishing decorative elements.',
-    ],
-    gallery: 'reclamation',
-  },
-];
-
-// `years` and `highlights` are optional.
+// Shown as the degree lines on the home screen.
 export const education = [
   {
     badge: 'CPP',
@@ -105,6 +78,24 @@ export const projects = [
       { label: 'Code + plot PDF', href: 'https://drive.google.com/file/d/17c8asqNf_bnCFMtXeHM4fhFvF4UgAa4S/view?usp=sharing' },
     ],
     tags: ['Python', 'Plotly', 'Efficient Frontier'],
+  },
+  {
+    title: 'Cal Poly Rose Float: Merchandise Design',
+    description:
+      'Designed the merchandise line for the 75th Cal Poly Rose Float entry, “Shock N’ Roll”, in the 135th Tournament of Roses Parade (2024), plus a second collection in collaboration with Angie Hormaza.',
+    image: 'images/rose-1.jpg',
+    gallery: 'rose-float',
+    links: [{ label: 'About the entry', href: 'https://www.rosefloat.org/shock-n-roll' }],
+    tags: ['Design', 'Rose Parade 2024'],
+  },
+  {
+    title: 'Cal Poly Rose Float: “Road to Reclamation”',
+    description:
+      'Hands-on build and design work on the “Road to Reclamation” float, from welding the frame to finishing decorative elements.',
+    image: 'images/reclamation-1.jpg',
+    gallery: 'reclamation',
+    links: [],
+    tags: ['Fabrication', 'Welding'],
   },
 ];
 
